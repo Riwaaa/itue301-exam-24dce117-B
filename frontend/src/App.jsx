@@ -26,26 +26,21 @@ function App() {
 
       <Route element={<ProtectedRoute />}>
         <Route element={<ProtectedLayout />}>
-          <Route
-            path="/book"
-            element={<BookAppointmentPage />}
-          />
+          <Route path="/book" element={<BookAppointmentPage />} />
+          <Route path="/my-appointments" element={<MyAppointmentsPage />} />
+        </Route>
+      </Route>
 
+      <Route element={<ProtectedRoute requiredRole="doctor" />}>
+        <Route element={<ProtectedLayout />}>
           <Route
-            path="/my-appointments"
-            element={<MyAppointmentsPage />}
+            path="/doctor"
+            element={
+              <Suspense fallback={<div>Loading doctor tools…</div>}>
+                <DoctorPanel />
+              </Suspense>
+            }
           />
-
-          <Route element={<ProtectedRoute requiredRole="doctor" />}>
-            <Route
-              path="/doctor"
-              element={
-                <Suspense fallback={<p>Loading Doctor Panel...</p>}>
-                  <DoctorPanel />
-                </Suspense>
-              }
-            />
-          </Route>
         </Route>
       </Route>
     </Routes>
