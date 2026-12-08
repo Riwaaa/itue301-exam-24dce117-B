@@ -147,4 +147,60 @@ router.patch('/:id/cancel', authGuard, async (req, res, next) => {
   }
 });
 
+
+// Update appointment status (Doctor only)
+router.patch(
+  '/:id/status',
+  authGuard,
+  authorize('doctor'),
+  async (req, res, next) => {
+    try {
+      if (!mongoose.isValidObjectId(req.params.id)) {
+        return res.status(400).json({
+          success: false,
+          message: 'Invalid appointment ID'
+        });
+      }
+
+      const appointment = await Appointment.findById(req.params.id);
+
+      if (!appointment) {
+        return res.status(404).json({
+          success: false,
+          message: 'Appointment not found'
+        });
+      }
+
+      const statusOrder = [
+        'booked',
+        'checked-in',
+        'in-consultation',
+        'completed'
+      ];
+
+      const currentIndex = statusOrder.indexOf(appointment.status);
+      const nextIndex = statusOrder.indexOf(req.body.status);
+
+      if (nextIndex !== currentIndex + 1) {
+        return res.status(400).json({
+          success: false,
+          message: 'Invalid status transition'
+        });
+      }
+
+      appointment.status = req.body.status;
+      await appointment.save();
+
+      res.status(200).json({
+        success: true,
+        message: 'Appointment status updated',
+        appointment
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
+);
+
+
 module.exports = router;
