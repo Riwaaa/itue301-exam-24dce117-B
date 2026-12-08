@@ -1,17 +1,14 @@
 
 function DoctorPanel() {
   return (
-    <div>
-      <h1>Doctor Panel</h1>
+    <div className="page-container">
+      <h2>Doctor Panel</h2>
+      <p>Welcome to the Doctor Dashboard.</p>
 
-      <h2>Welcome, Doctor!</h2>
-
-      <p>Manage your patient appointments here.</p>
-
-      <div>
-        <h3>Appointment Management</h3>
-        <p>View and manage scheduled appointments.</p>
-      </div>
+      <section>
+        <h3>Appointment Status Updates</h3>
+        <p>Doctors can manage appointment statuses here.</p>
+      </section>
     </div>
   );
 }
