@@ -1,4 +1,4 @@
-
+const appointmentEvents = require('../events/appointmentEvents');
 const express = require('express');
 const mongoose = require('mongoose');
 
@@ -63,6 +63,13 @@ router.post(
         visitType,
         fee
       });
+      
+      appointmentEvents.emit('appointment-booked', {
+  appointmentNo: appointment.appointmentNo,
+  doctorName: doctor.name,
+  date: appointment.date,
+  timeSlot: appointment.timeSlot
+});
 
       res.status(201).json({
         success: true,
