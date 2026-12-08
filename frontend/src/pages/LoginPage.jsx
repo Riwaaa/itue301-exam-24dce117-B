@@ -3,68 +3,78 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+
 function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [role, setRole] = useState('patient');
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
 
   const { login } = useAuth();
   const navigate = useNavigate();
 
-  const handleLogin = (e) => {
+  const handleLogin = async (e) => {
     e.preventDefault();
+    setError('');
+    setLoading(true);
 
-    const user = {
-      email,
-      role
-    };
+    try {
+      const response = await fetch(`${API_URL}/api/v1/auth/login`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ email, password })
+      });
 
-    login(user, 'demo-token');
+      const result = await response.json();
 
-    if (role === 'doctor') {
-      navigate('/doctor');
-    } else {
-      navigate('/book');
+      if (!response.ok) {
+        throw new Error(result.message || 'Login failed');
+      }
+
+      login(result.user, result.token);
+
+      if (result.user.role === 'doctor') {
+        navigate('/doctor');
+      } else {
+        navigate('/book');
+      }
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
     }
   };
 
   return (
-    <div>
-      <h1>MediSlot Login</h1>
+    <div className="page-container">
+      <h2>MediSlot Login</h2>
 
       <form onSubmit={handleLogin}>
+        <label>Email</label>
         <input
           type="email"
-          placeholder="Email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           required
         />
 
-        <br /><br />
-
+        <label>Password</label>
         <input
           type="password"
-          placeholder="Password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           required
         />
 
-        <br /><br />
-
-        <select
-          value={role}
-          onChange={(e) => setRole(e.target.value)}
-        >
-          <option value="patient">Patient</option>
-          <option value="doctor">Doctor</option>
-        </select>
-
-        <br /><br />
-
-        <button type="submit">Login</button>
+        <button type="submit" disabled={loading}>
+          {loading ? 'Logging in...' : 'Login'}
+        </button>
       </form>
+
+      {error && <p className="error-message">{error}</p>}
     </div>
   );
 }
