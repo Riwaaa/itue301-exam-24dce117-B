@@ -36,3 +36,16 @@ Backend URL: `http://localhost:5000`
 ### Database
 MongoDB stores users, doctors and appointments.
 Mongoose is used to define schemas and interact with MongoDB.
+
+
+
+## Richardson Maturity Model
+
+MediSlot REST API follows **Level 2** of the Richardson Maturity Model.
+
+- It uses resource-based URLs such as `/api/v1/appointments`.
+- It uses HTTP methods such as GET, POST and PATCH.
+- It uses HTTP status codes such as 200, 201, 400, 401, 403 and 404.
+
+It does not implement hypermedia links, so it does not reach Level 3.
+
