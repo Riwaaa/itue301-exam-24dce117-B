@@ -33,14 +33,42 @@ app.use((req, res) => {
 });
 
 // Global error handler
-app.use((err, req, res, next) => {
-  const statusCode = err.statusCode || 500;
 
-  res.status(statusCode).json({
+app.use((err, req, res, next) => {
+  console.error(err.message);
+
+  if (err.name === 'ValidationError') {
+    const messages = Object.values(err.errors).map(
+      error => error.message
+    );
+
+    return res.status(400).json({
+      success: false,
+      message: 'Validation failed',
+      errors: messages
+    });
+  }
+
+  if (err.code === 11000) {
+    return res.status(409).json({
+      success: false,
+      message: 'Duplicate value already exists'
+    });
+  }
+
+  if (err.name === 'CastError') {
+    return res.status(400).json({
+      success: false,
+      message: 'Invalid data format'
+    });
+  }
+
+  res.status(err.statusCode || 500).json({
     success: false,
-    message: err.message || 'Internal server error'
+    message: err.statusCode ? err.message : 'Internal server error'
   });
 });
+
 
 // Start server after database connection
 const PORT = process.env.PORT || 5000;
